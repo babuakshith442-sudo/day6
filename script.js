@@ -112,11 +112,12 @@ function detectFrame() {
   if (video.currentTime !== lastVideoTime) {
     lastVideoTime = video.currentTime;
     const now = performance.now();
-    const result = recognizer.recognizeForVideo(video, now);
-    const gesture = getGameGesture(result.gestures?.[0] ?? []);
-    lastDetectionAt = now;
-    if (gesture !== previousGesture && gesture) previousGesture = gesture;
-    updateGesture(gesture, now);
+    if (now - lastDetectionAt >= 100) {
+      const result = recognizer.recognizeForVideo(video, now);
+      const gesture = getGameGesture(result.gestures?.[0] ?? []);
+      lastDetectionAt = now;
+      updateGesture(gesture, now);
+    }
   } else if (performance.now() - lastDetectionAt > DETECTION_TIMEOUT_MS) {
     updateGesture("", performance.now());
   }
@@ -130,8 +131,7 @@ async function createRecognizer() {
   );
   return GestureRecognizer.createFromOptions(vision, {
     baseOptions: {
-      modelAssetPath: "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task",
-      delegate: "GPU"
+      modelAssetPath: "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task"
     },
     runningMode: "VIDEO",
     numHands: 1
@@ -186,6 +186,7 @@ async function startCamera() {
 function playRound(playerMove) {
   if (isPlayingRound) return;
   isPlayingRound = true;
+  resetButton.disabled = true;
   previousGesture = playerMove;
   const options = Object.keys(gestures);
   const computerMove = options[Math.floor(Math.random() * options.length)];
@@ -237,6 +238,7 @@ function playRound(playerMove) {
     }
 
     isPlayingRound = false;
+    resetButton.disabled = false;
     resetStartedAt = 0;
     heldGesture = "";
     setInstruction("Move your hand out of frame to reset and play again.");

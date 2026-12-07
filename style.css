@@ -14,6 +14,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   min-width: 320px;
@@ -306,6 +307,7 @@ h1 span {
   color: #b4bfd0;
 }
 .secondary-button:hover { border-color: rgba(193, 205, 226, .32); background: rgba(255, 255, 255, .055); }
+.secondary-button:disabled { cursor: wait; opacity: .55; }
 .primary-button:focus-visible, .secondary-button:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
 
 .versus {
